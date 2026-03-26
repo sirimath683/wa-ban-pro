@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIRIMATH ULTIMATE | V3.1 CLEAN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #9d50bb;
+            --bg: #030303;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Cursor pointer default කරල තියෙන්නේ */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+        body { 
+            background: var(--bg); 
+            color: white; 
+            min-height: 100vh; 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        /* 1. PRE-LOADER */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg); z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: 1s;
+        }
+        .loader-circle { width: 60px; height: 60px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s infinite linear; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* 2. DYNAMIC BACKGROUND BLOBS */
+        .blobs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .blob { position: absolute; width: 400px; height: 400px; background: var(--primary); filter: blur(120px); opacity: 0.12; border-radius: 50%; animation: move 15s infinite alternate; }
+        @keyframes move { from { transform: translate(-10%, -10%); } to { transform: translate(20%, 20%); } }
+
+        /* 3. MAIN CONTAINER (Tilt අයින් කරල තියෙන්නේ) */
+        .container {
+            width: 90%; max-width: 440px; background: var(--glass); backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--border); border-radius: 35px; padding: 35px; text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8); position: relative; z-index: 10;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 4. TOP INFO BAR */
+        .top-bar { display: flex; justify-content: space-between; font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* 5. PROFILE SECTION */
+        .profile-container { position: relative; display: inline-block; margin-bottom: 20px; }
+        .profile-img { 
+            width: 115px; height: 115px; border-radius: 50%; 
+            border: 3px solid transparent; 
+            background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(45deg, var(--primary), var(--secondary)) border-box; 
+            object-fit: cover;
+            transition: 0.3s ease;
+        }
+        .profile-img:hover { transform: scale(1.05); }
+        .heart-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); color: #ff3e3e; font-size: 2.5rem; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); pointer-events: none; z-index: 5; }
+
+        h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; background: linear-gradient(to right, #fff, rgba(255,255,255,0.6)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        /* 6. AUTO-TYPING BIO */
+        .bio { font-size: 0.85rem; color: rgba(255,255,255,0.6); height: 20px; margin-bottom: 25px; font-weight: 300; }
+
+        /* 7. ACTION BUTTONS */
+        .btn-list { display: flex; flex-direction: column; gap: 12px; }
+        .btn {
+            padding: 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            border-radius: 20px; color: white; text-decoration: none; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: 0.3s cubic-bezier(0.2, 1, 0.3, 1); position: relative; overflow: hidden;
+        }
+        .btn:hover { background: rgba(255, 255, 255, 0.08); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); border-color: var(--primary); }
+
+        .btn-vip { background: linear-gradient(135deg, var(--secondary), #4a00e0); border: none; }
+        .btn-vip:hover { box-shadow: 0 10px 25px rgba(157, 80, 187, 0.4); }
+
+        /* 8. NOTIFICATION STACK */
+        #notif { position: fixed; top: 20px; right: 20px; z-index: 10001; }
+        .toast { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); padding: 12px 22px; border-radius: 15px; border: 1px solid var(--border); font-size: 0.85rem; margin-bottom: 10px; animation: slideIn 0.5s ease forwards; }
+        @keyframes slideIn { from { transform: translateX(120%); } to { transform: translateX(0); } }
+
+        /* 9. SYSTEM STATS */
+        .stats { display: flex; justify-content: space-around; margin-top: 30px; font-size: 0.7rem; color: rgba(255,255,255,0.3); }
+        .stat-item b { display: block; color: var(--primary); font-size: 0.95rem; margin-bottom: 4px; }
+
+        /* 10. LOADING BAR */
+        .loader-bar { width: 100%; height: 2px; background: rgba(255,255,255,0.05); margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress { width: 0%; height: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); animation: load 3.5s forwards; }
+        @keyframes load { to { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-circle"></div>
+        <p style="margin-top:20px; font-size:0.7rem; letter-spacing:4px; font-weight:300;">SIRIMATH PRO BAN ❗</p>
+    </div>
+
+    <div id="notif"></div>
+
+    <div class="blobs">
+        <div class="blob"></div>
+        <div class="blob" style="right:0; bottom:0; background:var(--secondary); animation-delay: -5s;"></div>
+    </div>
+
+    <div class="container">
+        <div class="top-bar">
+            <span id="os-time">00:00 AM</span>
+            <span id="os-battery">--% BATT</span>
+        </div>
+
+        <div class="profile-container" id="profile">
+            <img src="https://files.catbox.moe/b2mgdw.jpg" alt="Sirimath" class="profile-img">
+            <span class="heart-icon" id="heart">❤️</span>
+        </div>
+
+        <h1>Sirimath Developer</h1>
+        
+        <div class="bio" id="typewriter"></div>
+
+        <div class="loader-bar"><div class="progress"></div></div>
+
+        <div class="btn-list">
+            <a href="https://t.me/sirimath_private_ban_bot" class="btn" onclick="playSound()">🤖 Telegram Terminal</a>
+            <a href="https://t.me/sirimath_hack" class="btn btn-vip" onclick="playSound()">💎 Upgrade to VIP Access</a>
+            <a href="#" class="btn" onclick="showPopup(); playSound()">☣️ WhatsApp Bugger</a>
+            <a href="https://t.me/sirimath_hack" class="btn" onclick="playSound()">👨‍💻 Chat Operator</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item"><b id="user-count">2.4K</b>VISITORS</div>
+            <div class="stat-item"><b id="ping">18ms</b>LATENCY</div>
+            <div class="stat-item"><b>SECURE</b>STATUS</div>
+        </div>
+
+        <p style="margin-top:35px; font-size:0.65rem; color:rgba(255,255,255,0.2); letter-spacing:2px; font-weight:300;">
+            &copy; 2026 SIRIMATH PRIVATE OS V3.1 <br>
+            <span style="opacity: 0.5;">DESIGNED FOR EXCELLENCE</span>
+        </p>
+    </div>
+
+    <script>
+        // --- 1. LOADER LOGIC ---
+        window.onload = () => {
+            setTimeout(() => { 
+                document.getElementById('loader').style.opacity = '0'; 
+                setTimeout(() => document.getElementById('loader').remove(), 1000); 
+                pushNotif("System Online: Welcome Sirimath ⚡"); 
+            }, 2500);
+        };
+
+        // --- 2. AUTO-TYPING TYPEWRITER ---
+        const bioText = ["Web Developer", "Automation Expert", "UI/UX Designer", "Sigma Creative"];
+        let i = 0, j = 0, isDeleting = false;
+        function typeEffect() {
+            const current = bioText[i];
+            document.getElementById('typewriter').innerHTML = current.substring(0, j) + '<span style="color:var(--primary); animation: blink 0.7s infinite;">|</span>';
+            if (!isDeleting && j < current.length) j++;
+            else if (isDeleting && j > 0) j--;
+            else { isDeleting = !isDeleting; if (!isDeleting) i = (i + 1) % bioText.length; }
+            setTimeout(typeEffect, isDeleting ? 60 : 140);
+        }
+        typeEffect();
+
+        // --- 3. DOUBLE CLICK HEART EFFECT ---
+        document.getElementById('profile').addEventListener('dblclick', () => {
+            const h = document.getElementById('heart');
+            h.style.transform = 'translate(-50%, -50%) scale(1.6)'; h.style.opacity = '1';
+            setTimeout(() => { h.style.transform = 'translate(-50%, -50%) scale(0)'; h.style.opacity = '0'; }, 900);
+            pushNotif("Profile Liked! ❤️");
+            if (navigator.vibrate) navigator.vibrate(50); // Haptic feedback
+        });
+
+        // --- 4. LIVE STATS & CLOCK ---
+        setInterval(() => {
+            const d = new Date(); 
+            document.getElementById('os-time').innerText = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('ping').innerText = Math.floor(Math.random() * 40 + 15) + "ms";
+        }, 1000);
+
+        // --- 5. REAL BATTERY STATUS ---
+        if (navigator.getBattery) {
+            navigator.getBattery().then(b => {
+                const update = () => document.getElementById('os-battery').innerText = Math.floor(b.level * 100) + "% BATT";
+                update(); b.addEventListener('levelchange', update);
+            });
+        }
+
+        // --- 6. PUSH NOTIFICATIONS ---
+        function pushNotif(msg) {
+            const n = document.createElement('div'); n.className = 'toast'; n.innerText = msg;
+            document.getElementById('notif').appendChild(n);
+            setTimeout(() => { n.style.opacity = '0'; setTimeout(() => n.remove(), 500); }, 3500);
+        }
+
+        // --- 7. INTERACTIVE SOUNDS ---
+        function playSound() { 
+            const audio = new Audio('https://www.soundjay.com/buttons/button-16.mp3'); 
+            audio.volume = 0.15; audio.play().catch(() => {}); 
+        }
+
+        function showPopup() { 
+            alert("☣️ SECURITY ALERT: WhatsApp Bug Module ZOON ❗ Stay tuned!"); 
+        }
+    </script>
+</body>
+  </html>
